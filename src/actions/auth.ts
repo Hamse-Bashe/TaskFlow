@@ -7,7 +7,7 @@ console.log("SUPABASE ENV:", process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.N
 type State = { error?: string } | undefined;
 
 export async function login(_: State, fd: FormData): Promise<State> {
-  const p = authSchema.omit({ name: true }).safeParse(fd);
+  const p = authSchema.omit({ name: true }).safeParse(Object.fromEntries(fd.entries()));
   if (!p.success) return { error: p.error.issues[0].message };
   const sb = await createClient();
   const { error } = await sb.auth.signInWithPassword(p.data);
@@ -15,7 +15,7 @@ export async function login(_: State, fd: FormData): Promise<State> {
   redirect("/dashboard");
 }
 export async function register(_: State, fd: FormData): Promise<State> {
-  const p = authSchema.safeParse(fd);
+  const p = authSchema.safeParse(Object.fromEntries(fd.entries()));
   if (!p.success) return { error: p.error.issues[0].message };
   const sb = await createClient();
   const { data, error } = await sb.auth.signUp({ email: p.data.email, password: p.data.password, options: { data: { name: p.data.name } } });
