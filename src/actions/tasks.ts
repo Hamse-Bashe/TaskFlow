@@ -9,7 +9,7 @@ type State = { error?: string } | undefined;
 
 export async function createTask(_: State, fd: FormData): Promise<State> {
   const user = await requireUser();
-  const p = taskSchema.safeParse(Object.fromEntries(fd));
+  const p = taskSchema.safeParse(fd);
   if (!p.success) return { error: p.error.issues[0].message };
   await prisma.task.create({ data: { ...p.data, userId: user.id } });
   revalidatePath("/", "layout");
@@ -17,7 +17,7 @@ export async function createTask(_: State, fd: FormData): Promise<State> {
 }
 export async function updateTask(id: string, _: State, fd: FormData): Promise<State> {
   const user = await requireUser();
-  const p = taskSchema.safeParse(Object.fromEntries(fd));
+  const p = taskSchema.safeParse(fd);
   if (!p.success) return { error: p.error.issues[0].message };
   const r = await prisma.task.updateMany({ where: { id, userId: user.id }, data: p.data });
   if (r.count === 0) return { error: "Task not found." };
